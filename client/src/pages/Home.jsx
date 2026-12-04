@@ -51,7 +51,7 @@ const Home = () => {
               <span className="h-1.5 w-1.5 rounded-full bg-blue-600" /> A little less busywork
             </span>
             <h1 id="home-heading" className="max-w-xl text-2xl font-extrabold leading-tight tracking-tight text-slate-950 dark:text-white sm:text-5xl">
-              Everyday tools.<br className="hidden sm:block" /><span className="text-blue-600 dark:text-blue-400">Ready when you are.</span>
+              Free PDF, text &amp;<br className="hidden sm:block" /><span className="text-blue-600 dark:text-blue-400">developer tools.</span>
             </h1>
             <p className="mt-2 max-w-lg text-sm leading-5 text-slate-600 dark:text-slate-300 sm:mt-5 sm:text-lg sm:leading-7">
               Convert a document, tidy your code, or work with text. Pick a tool and get straight to work.
@@ -140,6 +140,13 @@ const Home = () => {
 
       <section aria-labelledby="guides-heading" className="pt-12 sm:pt-16">
         <div className="mb-7 flex items-end justify-between gap-4"><div><p className="mb-2 text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">Make the most of your tools</p><h2 id="guides-heading" className="text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white">Tips & practical guides</h2></div><Link to="/blog" className="inline-flex shrink-0 items-center gap-2 text-sm font-bold text-blue-700 dark:text-blue-300">All guides <ArrowRight size={16} /></Link></div>
+        <div className="mb-7 grid gap-4 sm:grid-cols-3">
+          {[
+            ['/blog/essential-pdf-tools-for-your-needs', 'Choose the right PDF workflow', 'Compare creating a PDF, extracting tables, and reducing file size.'],
+            ['/blog/understanding-json-formatting', 'Format and validate JSON', 'Check syntax and values before using a formatted API response.'],
+            ['/blog/text-case-conversion-made-easy', 'Choose the right text case', 'Prepare headings and notes without losing important capitalization.'],
+          ].map(([path, title, description]) => <Link key={path} to={path} className="rounded-xl border border-slate-200 p-5 hover:border-blue-400 dark:border-slate-700"><h3 className="font-bold text-blue-700 dark:text-blue-300">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">{description}</p></Link>)}
+        </div>
         {loading ? <div className="flex justify-center py-10"><LoadingSpinner message="Loading guides…" /></div> : error ? <p className="rounded-xl border border-slate-200 p-6 text-sm text-slate-600 dark:border-slate-800 dark:text-slate-400">Guides are unavailable right now. You can still use all the tools above.</p> : latestPosts.length === 0 ? <p className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400">Explore our blog for step-by-step guides and practical tips.</p> : <div className="grid gap-6 md:grid-cols-3">{latestPosts.map(post => <BlogCard key={post._id} post={post} />)}</div>}
       </section>
     </div>

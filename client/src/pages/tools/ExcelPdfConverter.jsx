@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowRightLeft, CheckCircle2, Download, FileSpreadsheet, FileUp, X } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
+import ToolSupportSection from '../../components/ToolSupportSection';
 import SEO from '../../utils/SEO';
 import { useToolWorkspace } from '../../hooks/useToolWorkspace';
 import { apiClient } from '../../utils/apiClient';
@@ -137,5 +138,6 @@ export default function ExcelPdfConverter() {
       <div><h2 className="mb-2 font-bold text-slate-900 dark:text-white">Recover table data</h2><p>Extract editable cells from text-based PDFs. Original formulas and exact formatting cannot be recovered from a PDF.</p></div>
       <div><h2 className="mb-2 font-bold text-slate-900 dark:text-white">Temporary processing</h2><p>Uploaded files and conversion files are removed after processing. Download your result before leaving this page.</p></div>
     </div>
+    <ToolSupportSection currentPath="/tools/excel-pdf" category="PDF Tools" />
   </div>;
 }

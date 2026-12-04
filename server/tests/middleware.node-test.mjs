@@ -55,3 +55,35 @@ test('public auth configuration does not consume credential attempt limits', asy
   const limited = await fetch(base + '/api/auth/login', { method: 'POST' });
   assert.equal(limited.status, 429); await limited.text();
 });
+
+test('public rendering reads have a separate bounded budget and do not weaken login or write limits', async context => {
+  process.env.NODE_ENV = 'production';
+  const app = express();
+  setupMiddleware(app, []);
+  app.get('/api/blog/posts', (_req, res) => res.json({ posts: [] }));
+  app.get('/api/blog/images/card.webp', (_req, res) => res.send('image'));
+  app.get('/api/auth/verify', (_req, res) => res.sendStatus(401));
+  app.post('/api/blog/posts', (_req, res) => res.sendStatus(201));
+  app.post('/api/auth/login', (_req, res) => res.sendStatus(401));
+  const server = await new Promise(resolve => { const instance = app.listen(0, '127.0.0.1', () => resolve(instance)); });
+  context.after(() => { server.closeAllConnections(); server.close(); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const request = async (path, status, options) => {
+    const response = await fetch(base + path, options);
+    assert.equal(response.status, status, path);
+    await response.text();
+  };
+  for (let i = 0; i < 40; i++) {
+    await request('/api/blog/posts', 200);
+    await request('/api/blog/images/card.webp', 200);
+    await request('/api/auth/verify', 401);
+  }
+  for (let i = 0; i < 5; i++) await request('/api/auth/login', 401, { method: 'POST' });
+  await request('/api/auth/login', 429, { method: 'POST' });
+  // Login requests still consume the global write budget, including rejected attempts.
+  for (let i = 0; i < 24; i++) await request('/api/blog/posts', 201, { method: 'POST' });
+  await request('/api/blog/posts', 429, { method: 'POST', headers: { 'User-Agent': 'Googlebot' } });
+  // Exhaust the separate read allowance; it is not an unlimited crawler bypass.
+  for (let i = 0; i < 180; i++) await request('/api/blog/posts', 200);
+  await request('/api/blog/posts', 429);
+});

@@ -72,18 +72,35 @@ export const setupMiddleware = (app, allowedOrigins) => {
   app.set('trust proxy', 1);
 
   // Rate Limiting
+  // Public reads must not exhaust the budget for conversions or credentials.
+  // Match routes, never a self-reported crawler User-Agent.
+  const publicRead = req => ['GET', 'HEAD'].includes(req.method) && (
+    /^\/blog\/(?:posts(?:\/[^/]+)?|categories|images\/[A-Za-z0-9_.-]+)\/?$/.test(req.path)
+    || ['/stats/total', '/stats/analytics/consent', '/auth/config', '/auth/verify'].includes(req.path)
+  );
+  const publicReadLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 300,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { error: 'Too many requests, please try again later.' },
+  });
   const globalLimiter = rateLimit({
-    skip: req => process.env.NODE_ENV === 'test' || (req.method === 'POST' && req.path === '/blog/preview'),
+    skip: req => process.env.NODE_ENV === 'test' || publicRead(req) || (req.method === 'POST' && req.path === '/blog/preview'),
     windowMs: 1 * 60 * 1000, // 1 minute
     max: 30, // Global limit
     message: { error: "Too many requests, please try again later." },
   });
   const authLimiter = rateLimit({
-    // Loading a public sign-in setting is not a login attempt.
-    skip: (req) => process.env.NODE_ENV === 'test' || (req.method === 'GET' && req.path === '/config'),
+    // Reading configuration or an existing session is not a credential attempt.
+    skip: (req) => process.env.NODE_ENV === 'test' || (['GET', 'HEAD'].includes(req.method) && ['/config', '/verify'].includes(req.path)),
     windowMs: 1 * 60 * 1000, // 1 minute
     max: 5, // Stricter limit for auth endpoints
     message: { error: "Too many auth requests, please try again later." },
+  });
+  app.use('/api', (req, res, next) => {
+    if (process.env.NODE_ENV !== 'test' && publicRead(req)) return publicReadLimiter(req, res, next);
+    next();
   });
   app.use('/api', globalLimiter);
   app.use("/api/auth", authLimiter);
