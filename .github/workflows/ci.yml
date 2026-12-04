@@ -45,6 +45,8 @@ jobs:
       - run: npm run lint --workspace client
       - run: npm run test:markdown --workspace server
       - run: npm run build --workspace client
+        env:
+          VITE_GOOGLE_ADSENSE_CLIENT: ${{ vars.VITE_GOOGLE_ADSENSE_CLIENT }}
       - run: node scripts/check-prerender.mjs
       - run: npm audit
       - name: Package the tested release

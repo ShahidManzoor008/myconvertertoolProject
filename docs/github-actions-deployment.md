@@ -26,6 +26,14 @@ have completed. The environment is called `production`; only `main` can deploy.
 
 ## Behavior
 
+AdSense is configured outside Git. Local builds read
+`VITE_GOOGLE_ADSENSE_CLIENT` from the ignored `client/.env.local` file. For
+GitHub Actions builds, set the repository Actions variable
+`VITE_GOOGLE_ADSENSE_CLIENT` to the publisher ID. Vite generates both the head
+script and `ads.txt` from that value; builds without it omit AdSense. The ID is
+public in the generated website, and moving it out of source does not remove
+values from earlier Git commits.
+
 The existing CI job runs on pushes and pull requests. It tests and builds the
 checkout using Node 24, checks prerendered metadata, and runs the dependency audit.
 For `main`, it packages that exact commit and its tested frontend build into an

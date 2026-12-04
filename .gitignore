@@ -11,6 +11,8 @@ node_modules
 dist
 dist-ssr
 *.local
+# Local AdSense publisher configuration
+/client/.env.local
 .env
 # Editor directories and files
 .vscode/*

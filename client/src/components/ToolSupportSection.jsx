@@ -1,3 +1,4 @@
+import ToolGuide from "./ToolGuide";
 import PropTypes from "prop-types";
 import ToolCard from "./ToolCard";
 import { primaryTools } from "../data/tools.jsx";
@@ -18,6 +19,11 @@ const defaultFaqs = [
 ];
 
 const toolFaqs = {
+  "/tools/excel-pdf": [
+    { question: "Can I convert a scanned PDF to Excel?", answer: "This tool extracts tables from PDFs with selectable text. Scanned pages need OCR first; image-only pages do not contain extractable table text." },
+    { question: "Will PDF to Excel restore formulas?", answer: "No. PDFs do not preserve the original spreadsheet formulas. Review extracted values, dates, merged cells, and totals against the PDF." },
+    { question: "How can I fit a wide spreadsheet on a PDF page?", answer: "Choose landscape orientation and enable Fit all columns to page width. Review the result to make sure the scaled text is still readable." },
+  ],
   "/tools/file-compressor": [
     {
       question: "Which files can I compress?",
@@ -155,6 +161,7 @@ const ToolSupportSection = ({ currentPath, category }) => {
 
   return (
     <section className="mt-20 space-y-16">
+      <ToolGuide currentPath={currentPath} />
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8">
         <div className="mb-8">
           <h2 className="text-2xl font-black text-slate-900 dark:text-white">Frequently Asked Questions</h2>
