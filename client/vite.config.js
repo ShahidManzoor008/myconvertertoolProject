@@ -1,13 +1,39 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const { VITE_GOOGLE_ADSENSE_CLIENT: adsenseClient = '' } = loadEnv(mode, import.meta.dirname, 'VITE_');
+  if (adsenseClient && !/^ca-pub-\d{16}$/.test(adsenseClient)) {
+    throw new Error('VITE_GOOGLE_ADSENSE_CLIENT must be a ca-pub publisher ID with 16 digits.');
+  }
+  return {
   plugins: [
     react(),
     tailwindcss({ config: './tailwind.config.js' }),
+    {
+      name: 'adsense-publisher',
+      transformIndexHtml() {
+        return adsenseClient ? [{
+          tag: 'script',
+          attrs: {
+            async: true,
+            src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`,
+            crossorigin: 'anonymous',
+          },
+          injectTo: 'head',
+        }] : [];
+      },
+      generateBundle() {
+        if (adsenseClient) this.emitFile({
+          type: 'asset',
+          fileName: 'ads.txt',
+          source: `google.com, ${adsenseClient.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`,
+        });
+      },
+    },
   ],
   server: {
     port: 5173,
@@ -111,4 +137,5 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  };
 })
