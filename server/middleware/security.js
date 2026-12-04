@@ -15,12 +15,15 @@ export const securityMiddleware = [
         SELF,
         UNSAFE_INLINE,
         ...googleDomains,
-        'https://accounts.google.com/gsi/client'
+        'https://accounts.google.com/gsi/client',
+        'https://pagead2.googlesyndication.com'
       ],
       'frame-src': [
         SELF,
         ...googleDomains,
-        'https://accounts.google.com/gsi/'
+        'https://accounts.google.com/gsi/',
+        'https://googleads.g.doubleclick.net',
+        'https://tpc.googlesyndication.com'
       ],
       // Google Sign-In uses its own iframe; it does not need to frame our pages.
       'frame-ancestors': [SELF],
@@ -28,7 +31,8 @@ export const securityMiddleware = [
       'connect-src': [
         SELF,
         ...googleDomains,
-        'https://accounts.google.com/gsi/'
+        'https://accounts.google.com/gsi/',
+        'https://pagead2.googlesyndication.com'
       ],
       'img-src': [SELF, 'data:', 'https:', ...googleDomains],
       'style-src': [SELF, UNSAFE_INLINE, 'https://fonts.googleapis.com', 'https://accounts.google.com/gsi/style'],
