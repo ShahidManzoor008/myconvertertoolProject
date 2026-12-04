@@ -39,7 +39,7 @@ jobs:
         run: |
           for script in scripts/deploy/*.sh; do bash -n "$script"; done
           node --test tests/deploy/*.test.mjs
-      - run: node --test vendor/deepmerge/security.test.cjs server/tests/middleware.node-test.mjs server/tests/seo.node-test.mjs
+      - run: node --test vendor/deepmerge/security.test.cjs server/tests/middleware.node-test.mjs server/tests/seo.node-test.mjs server/tests/frontend-serving.node-test.mjs
       - run: npm test --workspace server
       - run: npm test --workspace client
       - run: npm run lint --workspace client

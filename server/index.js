@@ -157,7 +157,7 @@ app.get('/{*any}', async (req, res, next) => {
   try {
     const routes = await readRoutes();
     const route = routes.find(item => item.path === pathname);
-    if (route) return res.sendFile(path.join(clientBuildPath, pathname.slice(1), 'index.html'));
+    if (route) return res.sendFile(path.join(pathname.slice(1), 'index.html'), { root: clientBuildPath });
     const template = await fileSystem.readFile(path.join(clientBuildPath, 'index.html'), 'utf8');
     if (pathname.startsWith('/blog/')) {
       const slug = decodeURIComponent(pathname.slice(6));
@@ -173,7 +173,7 @@ app.get('/{*any}', async (req, res, next) => {
         content: `<section class="py-12"><h1>${title}</h1><p>Enable JavaScript to access your account.</p></section>` }));
     }
     res.setHeader('X-Robots-Tag', 'noindex, follow');
-    return res.status(404).sendFile(path.join(clientBuildPath, '404.html'));
+    return res.status(404).sendFile('404.html', { root: clientBuildPath });
   } catch (error) {
     if (error instanceof URIError) return res.status(400).send('Invalid URL');
     console.error('Page rendering failed:', error.message);
