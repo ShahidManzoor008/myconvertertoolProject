@@ -51,7 +51,7 @@ const Home = () => {
               <span className="h-1.5 w-1.5 rounded-full bg-blue-600" /> A little less busywork
             </span>
             <h1 id="home-heading" className="max-w-xl text-2xl font-extrabold leading-tight tracking-tight text-slate-950 dark:text-white sm:text-5xl">
-              Free PDF, text &amp;<br className="hidden sm:block" /><span className="text-blue-600 dark:text-blue-400">developer tools.</span>
+              Free PDF, text &amp; <br className="hidden sm:block" /><span className="text-blue-600 dark:text-blue-400">developer tools.</span>
             </h1>
             <p className="mt-2 max-w-lg text-sm leading-5 text-slate-600 dark:text-slate-300 sm:mt-5 sm:text-lg sm:leading-7">
               Convert a document, tidy your code, or work with text. Pick a tool and get straight to work.
