@@ -26,7 +26,7 @@ const actionClasses = {
 
 const cardClass = "tool-card group h-full rounded-xl border border-slate-200 bg-white transition-colors hover:border-blue-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:rounded-2xl sm:hover:shadow-md";
 
-function CardContent({ title, icon, color, description, category }) {
+function CardContent({ title, icon, color, description, category, titleLink }) {
   return <>
     <div className="flex min-w-0 flex-1 items-center gap-3 sm:block">
       <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 sm:mb-4 sm:h-11 sm:w-11 sm:rounded-xl ${colorClasses[color] || colorClasses.blue}`}>
@@ -34,7 +34,7 @@ function CardContent({ title, icon, color, description, category }) {
       </div>
       <div className="min-w-0 flex-1">
         {category && <p className="mb-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 sm:mb-1.5 sm:text-[10px] sm:tracking-widest">{category}</p>}
-        <h3 className="text-sm font-bold leading-snug text-slate-950 dark:text-white sm:mb-2 sm:text-base">{title}</h3>
+        <h3 className="text-sm font-bold leading-snug text-slate-950 dark:text-white sm:mb-2 sm:text-base">{titleLink ? <Link to={titleLink} className="hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">{title}</Link> : title}</h3>
         <p className="mt-0.5 line-clamp-2 text-xs leading-4 text-slate-600 dark:text-slate-400 sm:mt-0 sm:text-sm sm:leading-6">{description || "Open this free online utility."}</p>
       </div>
     </div>
@@ -43,6 +43,7 @@ function CardContent({ title, icon, color, description, category }) {
 }
 
 CardContent.propTypes = {
+  titleLink: PropTypes.string,
   title: PropTypes.string.isRequired,
   icon: PropTypes.node.isRequired,
   color: PropTypes.string.isRequired,
@@ -54,7 +55,7 @@ const ToolCard = ({ title, link, icon, color, description, category, actions = [
   if (actions.length) {
     return <article className={`${cardClass} flex flex-col p-3 sm:p-5`}>
       <div className="flex items-center gap-2 sm:items-start">
-        <CardContent title={title} icon={icon} color={color} description={description} category={category} />
+        <CardContent title={title} icon={icon} color={color} description={description} category={category} titleLink={link} />
       </div>
       <div className={`mt-3 grid gap-2 border-t border-slate-100 pt-3 dark:border-slate-800 sm:mt-5 ${actions.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
         {actions.map((action, index) => <Link key={`${action.href}-${action.label}`} to={action.href} className={`group/action inline-flex min-h-11 items-center justify-between gap-1.5 rounded-lg border px-2.5 py-2 text-[10px] font-bold leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:px-3 sm:text-xs ${actionClasses[color] || actionClasses.blue} ${actions.length % 2 === 1 && index === actions.length - 1 ? 'col-span-2' : ''}`}>

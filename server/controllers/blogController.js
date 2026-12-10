@@ -1,12 +1,11 @@
 import Blog from '../models/Blog.js';
-import mongoose from 'mongoose';
 import slugify from 'slugify';
 import { imageReferences } from '../utils/blogMedia.js';
 import { presentPost } from '../utils/blogPresentation.js';
 import { plainText, renderBlogContent } from '../utils/blogContent.js';
 
-// Missing status means a legacy article that was already public before this release.
-export const publishedFilter = { $or: [{ status: 'published' }, { status: { $exists: false } }] };
+import { getBlogListing, BlogListingError, publishedFilter } from '../utils/blogListing.js';
+export { publishedFilter } from '../utils/blogListing.js';
 let writeQueue = Promise.resolve();
 export const withBlogWrite = action => {
   const result = writeQueue.then(action); writeQueue = result.catch(() => {}); return result;
@@ -17,27 +16,8 @@ const fullPost = async value => {
 };
 export async function getAllPosts(req, res) {
   try {
-    const limit = Number(req.query.limit || 9), page = Number(req.query.page || 1), cursor = req.query.cursor;
-    if (!Number.isInteger(limit) || limit < 1 || limit > 50 || !Number.isInteger(page) || page < 1 || page > 10000) return res.status(400).json({ message: 'Use a positive page and a limit between 1 and 50.' });
-    if (cursor && !mongoose.isObjectIdOrHexString(cursor)) return res.status(400).json({ message: 'Invalid pagination cursor.' });
-    const filters = [req.blogAdmin ? {} : publishedFilter];
-    if (req.query.category) filters.push({ category: String(req.query.category).slice(0, 60) });
-    if (req.query.search) {
-      const search = String(req.query.search).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      filters.push({ $or: [{ title: { $regex: search, $options: 'i' } }, { excerpt: { $regex: search, $options: 'i' } }, { tags: { $regex: search, $options: 'i' } }] });
-    }
-    if (cursor) {
-      const anchor = await Blog.findOne({ _id: cursor, $and: filters }).select('createdAt').lean();
-      if (!anchor) return res.status(400).json({ message: 'Unknown pagination cursor.' });
-      filters.push({ $or: [{ createdAt: { $lt: anchor.createdAt } }, { createdAt: anchor.createdAt, _id: { $lt: cursor } }] });
-    }
-    const query = { $and: filters };
-    const docs = await Blog.find(query).sort({ createdAt: -1, _id: -1 }).skip(cursor ? 0 : (page - 1) * limit).limit(limit + 1).select('-content -aiWriter.sources').lean();
-    const hasNextPage = docs.length > limit;
-    const posts = docs.slice(0, limit).map(presentPost);
-    const total = !cursor ? await Blog.countDocuments(query) : null;
-    res.json({ posts, hasNextPage, nextCursor: hasNextPage ? String(posts.at(-1)._id) : null, total, currentPage: cursor ? null : page, totalPages: total == null ? null : Math.ceil(total / limit) });
-  } catch { res.status(500).json({ message: 'Articles are temporarily unavailable. Please try again.' }); }
+    res.json(await getBlogListing(req.query, { admin: !!req.blogAdmin }));
+  } catch (error) { res.status(error instanceof BlogListingError ? 400 : 500).json({ message: error instanceof BlogListingError ? error.message : 'Articles are temporarily unavailable. Please try again.' }); }
 }
 export async function getPostBySlug(req, res) {
   try {

@@ -44,15 +44,26 @@ export async function renderArticleHtml(template, post) {
     content: `<article class="mx-auto max-w-3xl py-12"><h1>${escapeHtml(post.title)}</h1><p class="my-6 text-lg">${escapeHtml(post.excerpt)}</p>${post.coverImage ? `<figure><img src="${escapeHtml(safeImageUrl(post.coverImage))}" alt="${escapeHtml(post.coverAlt || '')}" width="${post.coverWidth || 1280}" height="${post.coverHeight || 720}"></figure>` : ''}<div class="article-body">${content}${renderAIAttribution(post.aiWriter)}</div></article>`,
   });
 }
-export function renderBlogListingHtml(template, posts) {
+export function blogPageUrl(page = 1, { search, category } = {}) {
+  const params = new URLSearchParams();
+  if (search) params.set('search', String(search).slice(0, 100));
+  if (category) params.set('category', String(category).slice(0, 60));
+  if (page > 1) params.set('page', String(page));
+  return '/blog' + (params.size ? '?' + params : '');
+}
+export function renderBlogListingHtml(template, posts, { page = 1, hasNextPage = false, search, category } = {}) {
   return renderPageHtml(template, {
-    title: 'AI, Technology & Tool Guides | MyConverterTool Blog', pathname: '/blog',
+    title: 'AI, Technology & Tool Guides | MyConverterTool Blog', pathname: blogPageUrl(page),
+    robots: search || category ? 'noindex, follow' : 'index, follow',
     description: 'Read AI and technology insights alongside practical guides to PDFs, developer tools and document workflows on the MyConverterTool blog.',
-    content: `<section class="mx-auto max-w-6xl py-12"><h1>Guides, AI and technology insights</h1><div>${posts.map(post => `<article><h2><a href="/blog/${escapeHtml(encodeURIComponent(post.slug))}">${escapeHtml(post.title)}</a></h2><p>${escapeHtml(post.excerpt)}</p></article>`).join('')}</div></section>`,
+    content: `<section class="mx-auto max-w-6xl py-12"><h1>Guides, AI and technology insights</h1><div>${posts.map(post => `<article><h2><a href="/blog/${escapeHtml(encodeURIComponent(post.slug))}">${escapeHtml(post.title)}</a></h2><p>${escapeHtml(post.excerpt)}</p></article>`).join('')}</div><nav aria-label="Blog pages">${page > 1 ? `<a href="${escapeHtml(blogPageUrl(page - 1, { search, category }))}" rel="prev">Previous guides</a>` : ''}${hasNextPage ? `<a href="${escapeHtml(blogPageUrl(page + 1, { search, category }))}" rel="next">Next guides</a>` : ''}</nav></section>`,
   });
 }
 export function makeSitemap(routes, posts = []) {
   const entries = routes.map(route => `<url><loc>${SITE}${escapeHtml(route.path)}</loc></url>`);
+  for (let page = 2; page <= Math.ceil(posts.length / 9); page++) {
+    entries.push(`<url><loc>${SITE}/blog?page=${page}</loc></url>`);
+  }
   for (const post of posts) {
     const date = post.updatedAt && !isNaN(new Date(post.updatedAt)) ? `<lastmod>${new Date(post.updatedAt).toISOString().slice(0,10)}</lastmod>` : '';
     entries.push(`<url><loc>${SITE}/blog/${escapeHtml(encodeURIComponent(post.slug))}</loc>${date}</url>`);

@@ -1,3 +1,4 @@
+import { getBlogListing, BlogListingError } from './utils/blogListing.js';
 import { promises as fileSystem } from 'node:fs';
 import Blog from './models/Blog.js';
 import { renderArticleHtml, renderPageHtml, renderBlogListingHtml, makeSitemap } from './utils/pageSeo.js';
@@ -107,14 +108,18 @@ app.use('/api/admin', adminRouter);
 // Serve static files from the React app with hashed asset caching
 const clientBuildPath = process.env.FRONTEND_BUILD_DIR || path.join(__dirname, '../client/dist');
 const readRoutes = async () => JSON.parse(await fileSystem.readFile(path.join(clientBuildPath, 'routes-manifest.json'), 'utf8'));
-app.get(['/blog', '/blog/'], async (_req, res, next) => {
+app.get(['/blog', '/blog/'], async (req, res, next) => {
   try {
-    const [template, posts] = await Promise.all([
+    const [template, listing] = await Promise.all([
       fileSystem.readFile(path.join(clientBuildPath, 'index.html'), 'utf8'),
-      Blog.find({ $or: [{ status: 'published' }, { status: { $exists: false } }] }).sort({ createdAt: -1 }).limit(9).select('title slug excerpt coverThumbnail coverImage coverAlt').maxTimeMS(3000).lean(),
+      getBlogListing({ ...req.query, limit: 9, cursor: undefined }),
     ]);
-    res.type('html').set('Cache-Control', 'no-cache').send(renderBlogListingHtml(template, posts));
-  } catch (error) { next(error); }
+    if (listing.currentPage > 1 && !listing.posts.length) return res.status(404).set('X-Robots-Tag', 'noindex, follow').sendFile('404.html', { root: clientBuildPath });
+    res.type('html').set('Cache-Control', 'no-cache').send(renderBlogListingHtml(template, listing.posts, { page: listing.currentPage, hasNextPage: listing.hasNextPage, search: req.query.search, category: req.query.category }));
+  } catch (error) {
+    if (error instanceof BlogListingError) return res.status(400).set('X-Robots-Tag', 'noindex, follow').send('Invalid blog page.');
+    next(error);
+  }
 });
 app.get('/sitemap.xml', async (_req, res, next) => {
   try {

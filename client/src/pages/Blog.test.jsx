@@ -9,12 +9,18 @@ const guide = { title: 'A useful PDF guide', slug: 'pdf-guide', excerpt: 'Practi
 const setup = () => render(<MemoryRouter><HelmetProvider><Blog /></HelmetProvider></MemoryRouter>);
 beforeEach(() => { vi.clearAllMocks(); apiClient.get.mockResolvedValue([{ _id: 'PDF', count: 1 }]); });
 afterEach(cleanup);
-test('load-more failure preserves the articles already loaded', async () => {
-  blogApi.getPosts.mockResolvedValueOnce({ posts: [guide], hasNextPage: true, nextCursor: 'cursor' }).mockRejectedValueOnce(new Error('Network unavailable'));
+test('archive links navigate to older guides and back with matching API pages', async () => {
+  blogApi.getPosts.mockImplementation(async ({ page }) => ({ posts: [{ ...guide, title: page === 2 ? 'An older guide' : guide.title }], hasNextPage: page === 1 }));
   setup(); await screen.findByText(guide.title);
-  fireEvent.click(screen.getByRole('button', { name: 'Load more guides' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('current results are still here');
-  expect(screen.getByText(guide.title)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Next guides' })).toHaveAttribute('href', '/blog?page=2');
+  fireEvent.click(screen.getByRole('link', { name: 'Next guides' }));
+  await screen.findByText('An older guide');
+  expect(blogApi.getPosts).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }));
+  expect(screen.getByRole('link', { name: 'Previous guides' })).toHaveAttribute('href', '/blog');
+  expect(screen.queryByRole('link', { name: 'Next guides' })).not.toBeInTheDocument();
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'PDF' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+  await waitFor(() => expect(blogApi.getPosts).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, search: 'PDF' })));
 });
 test('search and topic filters request server-side matches and can be cleared', async () => {
   blogApi.getPosts.mockResolvedValue({ posts: [guide], hasNextPage: false });
