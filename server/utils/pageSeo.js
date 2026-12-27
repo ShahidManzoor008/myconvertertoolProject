@@ -53,10 +53,10 @@ export function blogPageUrl(page = 1, { search, category } = {}) {
 }
 export function renderBlogListingHtml(template, posts, { page = 1, hasNextPage = false, search, category } = {}) {
   return renderPageHtml(template, {
-    title: 'AI, Technology & Tool Guides | MyConverterTool Blog', pathname: blogPageUrl(page),
+    title: 'Practical Guides for PDF, Developer & Text Tools | MyConverterTool Blog', pathname: blogPageUrl(page),
     robots: search || category ? 'noindex, follow' : 'index, follow',
-    description: 'Read AI and technology insights alongside practical guides to PDFs, developer tools and document workflows on the MyConverterTool blog.',
-    content: `<section class="mx-auto max-w-6xl py-12"><h1>Guides, AI and technology insights</h1><div>${posts.map(post => `<article><h2><a href="/blog/${escapeHtml(encodeURIComponent(post.slug))}">${escapeHtml(post.title)}</a></h2><p>${escapeHtml(post.excerpt)}</p></article>`).join('')}</div><nav aria-label="Blog pages">${page > 1 ? `<a href="${escapeHtml(blogPageUrl(page - 1, { search, category }))}" rel="prev">Previous guides</a>` : ''}${hasNextPage ? `<a href="${escapeHtml(blogPageUrl(page + 1, { search, category }))}" rel="next">Next guides</a>` : ''}</nav></section>`,
+    description: 'Step-by-step guides to PDF conversion, spreadsheets, Markdown, JSON, text tools and SEO workflows from MyConverterTool.',
+    content: `<section class="mx-auto max-w-6xl py-12"><h1>Practical guides for files, code and text</h1><div>${posts.map(post => `<article><h2><a href="/blog/${escapeHtml(encodeURIComponent(post.slug))}">${escapeHtml(post.title)}</a></h2><p>${escapeHtml(post.excerpt)}</p></article>`).join('')}</div><nav aria-label="Blog pages">${page > 1 ? `<a href="${escapeHtml(blogPageUrl(page - 1, { search, category }))}" rel="prev">Previous guides</a>` : ''}${hasNextPage ? `<a href="${escapeHtml(blogPageUrl(page + 1, { search, category }))}" rel="next">Next guides</a>` : ''}</nav></section>`,
   });
 }
 export function makeSitemap(routes, posts = []) {
